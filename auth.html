@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopWave — Вход</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+
+  <main class="main">
+    <div class="container">
+      <div class="auth-container">
+        <div class="auth-card">
+
+          <div class="tabs">
+            <button class="tab-btn tab-btn--active" data-tab="login">Вход</button>
+            <button class="tab-btn" data-tab="register">Регистрация</button>
+          </div>
+
+          <!-- LOGIN -->
+          <div id="login-pane">
+            <form id="loginForm" novalidate>
+              <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+                <span class="error-message" id="err-login-email"></span>
+              </div>
+              <div class="form-group">
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" placeholder="Введите пароль" autocomplete="current-password">
+                <span class="error-message" id="err-login-password"></span>
+              </div>
+              <span class="error-message" id="err-login-general"></span>
+              <div class="form-submit">
+                <button type="submit" class="btn btn--primary btn--full">Войти</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- REGISTER -->
+          <div id="register-pane" class="pane--hidden">
+            <form id="registerForm" novalidate>
+              <div class="form-group">
+                <label for="regName">Имя</label>
+                <input type="text" id="regName" placeholder="Ваше имя" autocomplete="name">
+                <span class="error-message" id="err-reg-name"></span>
+              </div>
+              <div class="form-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+                <span class="error-message" id="err-reg-email"></span>
+              </div>
+              <div class="form-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" placeholder="Минимум 6 символов" autocomplete="new-password">
+                <span class="error-message" id="err-reg-password"></span>
+              </div>
+              <span class="error-message" id="err-reg-general"></span>
+              <div class="form-submit">
+                <button type="submit" class="btn btn--primary btn--full">Зарегистрироваться</button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/models.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

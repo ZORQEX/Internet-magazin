@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopWave — Каталог</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+
+  <main class="main">
+    <div class="container">
+      <h1 class="page-title">Каталог товаров</h1>
+      <div id="category-filters" class="filter-buttons"></div>
+      <div class="catalog-toolbar">
+        <input id="search-input" type="text" placeholder="Поиск товаров...">
+        <select id="sort-select">
+          <option value="default">По умолчанию</option>
+          <option value="price-asc">Цена: по возрастанию</option>
+          <option value="price-desc">Цена: по убыванию</option>
+          <option value="name-asc">По алфавиту (А-Я)</option>
+          <option value="name-desc">По алфавиту (Я-А)</option>
+        </select>
+      </div>
+      <div id="product-grid" class="product-grid">
+        <div class="loading"><span class="spinner"></span>Загрузка товаров…</div>
+      </div>
+      <div id="recently-viewed-section" class="recently-viewed"></div>
+    </div>
+  </main>
+
+  <button id="back-to-top" class="back-to-top" title="Наверх">↑</button>
+
+  <script src="js/models.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>
