@@ -685,3 +685,197 @@ body.light-mode #search-input { background: #fff; }
   font-size: .72rem; color: var(--muted);
   min-height: 1em;
 }
+
+/* ===== REVIEWS (отзывы) ===== */
+.reviews {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+@media (min-width: 860px) {
+  .reviews { grid-template-columns: 360px 1fr; align-items: start; }
+}
+.reviews__title { font-size: 1.35rem; font-weight: 700; margin-bottom: 1rem; }
+.reviews__subtitle { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; }
+.review-form-block {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+}
+.review-textarea {
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: .65rem 1rem; font-size: .95rem; outline: none; width: 100%;
+  font-family: inherit; resize: vertical; min-height: 90px;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+.review-textarea::placeholder { color: #3f5068; }
+.review-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+/* кликабельные звёзды */
+.star-rating { display: inline-flex; gap: .25rem; font-size: 1.7rem; line-height: 1; cursor: pointer; user-select: none; }
+.star-rating span { transition: transform var(--t); }
+.star-rating span:hover { transform: scale(1.15); }
+.star-filled { color: #f59e0b; }
+.star-empty { color: var(--muted); }
+
+/* карточка отзыва */
+.review-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 1rem 1.15rem; margin-bottom: .85rem;
+}
+.review-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .35rem; }
+.review-card__author { font-weight: 700; font-size: .95rem; }
+.review-card__date { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.review-card__stars { font-size: 1rem; letter-spacing: 1px; margin-bottom: .45rem; }
+.review-card__text { color: var(--text); font-size: .9rem; white-space: pre-wrap; word-break: break-word; }
+
+/* средняя оценка */
+.reviews-average {
+  display: flex; align-items: baseline; gap: .5rem;
+  margin-bottom: 1.1rem;
+}
+.reviews-average__star { color: #f59e0b; font-size: 1.8rem; line-height: 1; }
+.reviews-average__value { font-size: 1.8rem; font-weight: 800; }
+.reviews-average__count { color: var(--muted); font-size: .95rem; }
+.reviews-empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
+
+/* ===== PROMO CODE (промокод) ===== */
+.promo-block {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: .85rem 1rem; margin-bottom: .9rem;
+}
+.promo-block__label { font-size: .82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: .45rem; }
+.promo-input-row { display: flex; gap: .5rem; }
+.promo-input {
+  flex: 1; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: .6rem .9rem; font-size: .92rem; outline: none;
+  text-transform: uppercase; transition: border-color var(--t), box-shadow var(--t);
+}
+.promo-input::placeholder { color: #3f5068; text-transform: none; }
+.promo-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.promo-input.valid { border-color: var(--success); box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+.promo-input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
+.promo-input:disabled { opacity: .85; cursor: not-allowed; }
+.promo-msg { display: block; min-height: 1rem; font-size: .8rem; margin-top: .45rem; }
+.promo-success { color: var(--success); font-weight: 600; }
+.promo-error { color: var(--danger); font-weight: 600; }
+
+/* ===== PRICE DISPLAY (цены со скидкой) ===== */
+@keyframes priceAppear {
+  0%   { opacity: 0; transform: scale(0.5) translateY(-10px); }
+  60%  { transform: scale(1.15) translateY(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.price-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.price-original {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.price-discounted {
+  font-size: 1.4rem;
+  color: #10b981;
+  font-weight: 700;
+  animation: priceAppear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.discount-badge {
+  background: #10b981;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  animation: priceAppear 0.4s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.savings-line {
+  font-size: 0.85rem;
+  color: #10b981;
+  margin-top: 4px;
+  animation: priceAppear 0.4s 0.2s both;
+}
+
+.cart-unit-note { color: var(--muted); font-size: .8rem; }
+
+/* ===== ORDER TOTAL BLOCK (итог заказа) ===== */
+.order-total-block {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+.total-row.total-final {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.total-row.total-final .price-discounted { font-size: 1.25rem; }
+.discount-amount { color: #10b981; font-weight: 600; }
+.promo-row { color: #10b981; }
+
+/* ===== CONFETTI (конфетти) ===== */
+.confetti-container {
+  position: fixed; inset: 0; z-index: 3000;
+  pointer-events: none; overflow: hidden;
+}
+.confetti-piece {
+  position: absolute; top: -5vh; will-change: transform;
+  animation: confettiFall var(--fall, 3s) linear forwards,
+             confettiRotate var(--spin, 1s) linear infinite;
+}
+@keyframes confettiFall {
+  0%   { translate: 0 -10vh; opacity: 1; }
+  25%  { translate: var(--sway, 0px) 25vh; }
+  50%  { translate: calc(var(--sway, 0px) * -1) 50vh; }
+  75%  { translate: var(--sway, 0px) 75vh; }
+  100% { translate: 0 110vh; opacity: 1; }
+}
+@keyframes confettiRotate {
+  from { rotate: var(--rot, 0deg); }
+  to   { rotate: calc(var(--rot, 0deg) + 360deg); }
+}
+
+/* ===== SUCCESS MODAL (модалка успеха) ===== */
+.success-modal { text-align: center; max-width: 420px; }
+.success-modal__title { font-size: 1.4rem; font-weight: 800; margin: 1rem 0 .5rem; }
+.success-modal__sub { color: var(--muted); font-size: .92rem; margin-bottom: 1.5rem; }
+.success-modal__actions { justify-content: center; flex-wrap: wrap; }
+
+/* анимированная галочка (рисуется stroke) */
+.checkmark-animation { width: 88px; height: 88px; display: block; margin: 0 auto; }
+.checkmark__circle {
+  stroke: var(--success); stroke-width: 3;
+  stroke-dasharray: 166; stroke-dashoffset: 166;
+  animation: checkmarkCircle .6s cubic-bezier(.65,0,.45,1) forwards;
+}
+.checkmark__check {
+  stroke: var(--success); stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 48; stroke-dashoffset: 48;
+  animation: checkmarkCheck .35s cubic-bezier(.65,0,.45,1) .6s forwards;
+}
+@keyframes checkmarkCircle { to { stroke-dashoffset: 0; } }
+@keyframes checkmarkCheck  { to { stroke-dashoffset: 0; } }

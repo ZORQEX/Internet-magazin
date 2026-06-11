@@ -1,6 +1,134 @@
 let _coStep = 1;
 let _coData = {};
 
+/* ---- Промокоды (хранятся только в коде) ---- */
+const CO_PROMOS = {
+  SAVE10: { type: "percent", value: 10 },
+  SAVE20: { type: "percent", value: 20 },
+  FREESHIP: { type: "fixed", value: 50 },
+  STUDENT: { type: "percent", value: 15 },
+  АКЦИЯ: { type: "percent", value: 25 },
+  RDR: { type: "percent", value: 30 },
+};
+
+function _coDiscountLabel(promo) {
+  return promo.type === "percent" ? `${promo.value}%` : `$${promo.value}`;
+}
+
+function _coComputeTotals() {
+  const original = Number(_coData.total) || 0;
+  let discount = 0;
+  if (_coData.promo) {
+    if (_coData.promo.type === "percent") {
+      discount = (original * _coData.promo.value) / 100;
+    } else {
+      discount = Math.min(_coData.promo.value, original);
+    }
+  }
+  const final = Math.max(0, original - discount);
+  return { original, discount, final };
+}
+
+/* Итоговый блок суммы заказа */
+function _coTotalBlockHtml() {
+  const t = _coComputeTotals();
+  const count = (_coData.items || []).reduce((s, i) => s + (i.quantity || 0), 0);
+  const showPromo = !!_coData.promo;
+  return `
+    <div class="order-total-block">
+      <div class="total-row">
+        <span>Товары (${count} шт.):</span>
+        <span class="price-original">$${t.original.toFixed(2)}</span>
+      </div>
+      <div class="total-row promo-row" id="promo-row" style="display:${showPromo ? "flex" : "none"}">
+        <span>Скидка по промокоду${showPromo ? ` (${_coData.promo.code})` : ""}:</span>
+        <span class="discount-amount">-$${t.discount.toFixed(2)}</span>
+      </div>
+      <div class="total-row total-final">
+        <span>Итого:</span>
+        <span class="price-discounted" id="final-price">$${t.final.toFixed(2)}</span>
+      </div>
+    </div>`;
+}
+
+/* Зелёная строчка экономии (только при применённом промокоде) */
+function _coSavingsLineHtml() {
+  if (!_coData.promo) return "";
+  const t = _coComputeTotals();
+  return `<div class="savings-line">💰 Вы экономите: <strong>$${t.discount.toFixed(2)}</strong></div>`;
+}
+
+function _coPromoBlockHtml() {
+  return `
+    <div class="promo-block">
+      <label class="promo-block__label">Промокод</label>
+      <div class="promo-input-row">
+        <input id="co-promo" type="text" class="promo-input" placeholder="Введите промокод" autocomplete="off">
+        <button class="btn btn--outline" id="co-promo-btn">Применить</button>
+      </div>
+      <span class="promo-msg" id="co-promo-msg"></span>
+      <div id="co-savings">${_coSavingsLineHtml()}</div>
+      <div id="co-total-block">${_coTotalBlockHtml()}</div>
+    </div>`;
+}
+
+function _coUpdatePromoUI() {
+  const input = document.getElementById("co-promo");
+  const msg = document.getElementById("co-promo-msg");
+  const btn = document.getElementById("co-promo-btn");
+  const savings = document.getElementById("co-savings");
+  const totalBlock = document.getElementById("co-total-block");
+  if (!input || !btn) return;
+
+  if (_coData.promo) {
+    input.value = _coData.promo.code;
+    input.disabled = true;
+    input.classList.add("valid");
+    input.classList.remove("invalid");
+    btn.textContent = "Удалить";
+    if (msg) {
+      msg.className = "promo-msg promo-success";
+      msg.textContent = `✓ Промокод применён! Скидка ${_coDiscountLabel(_coData.promo)}`;
+    }
+  } else {
+    input.disabled = false;
+    input.value = "";
+    input.classList.remove("valid", "invalid");
+    btn.textContent = "Применить";
+    if (msg) {
+      msg.className = "promo-msg";
+      msg.textContent = "";
+    }
+  }
+  if (savings) savings.innerHTML = _coSavingsLineHtml();
+  if (totalBlock) totalBlock.innerHTML = _coTotalBlockHtml();
+}
+
+function _coApplyPromo(raw) {
+  const code = (raw || "").trim().toUpperCase();
+  const input = document.getElementById("co-promo");
+  const msg = document.getElementById("co-promo-msg");
+  const promo = CO_PROMOS[code];
+  if (!promo) {
+    if (input) {
+      input.classList.add("invalid");
+      input.classList.remove("valid");
+    }
+    if (msg) {
+      msg.className = "promo-msg promo-error";
+      msg.textContent = "✗ Промокод не найден";
+    }
+    return;
+  }
+  _coData.promo = { code, type: promo.type, value: promo.value };
+  _coUpdatePromoUI();
+}
+
+function _coRemovePromo() {
+  _coData.promo = null;
+  _coUpdatePromoUI();
+}
+
 function openCheckoutModal() {
   if (!selectedIds || !selectedIds.size) {
     alert("Выберите товары для оформления заказа");
@@ -90,6 +218,7 @@ function _coStepHtml(step) {
       <input id="co-city" type="text" placeholder="Москва" value="${_coData.delivery?.city || ""}">
       <span class="error-message" id="err-co-city"></span>
     </div>
+    ${_coPromoBlockHtml()}
     <div class="modal-actions">
       <button class="btn btn--primary btn--full" id="co-next1">Далее →</button>
     </div>`;
@@ -179,7 +308,8 @@ function _coStepHtml(step) {
           )
           .join("")}
       </div>
-      <p class="order-confirm__total">Итого: <strong>$${_coData.total.toFixed(2)}</strong></p>
+      ${_coSavingsLineHtml()}
+      ${_coTotalBlockHtml()}
     </div>
     <div class="modal-actions">
       <button class="btn btn--outline" id="co-back3">← Назад</button>
@@ -190,6 +320,25 @@ function _coStepHtml(step) {
 /* ---- Step bindings ---- */
 function _coBindStep(step) {
   if (step === 1) {
+    // Промокод
+    const promoInput = document.getElementById("co-promo");
+    const promoBtn = document.getElementById("co-promo-btn");
+    if (promoBtn) {
+      promoBtn.onclick = () => {
+        if (_coData.promo) _coRemovePromo();
+        else _coApplyPromo(promoInput?.value);
+      };
+    }
+    if (promoInput) {
+      promoInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          promoBtn?.click();
+        }
+      });
+    }
+    _coUpdatePromoUI(); // восстановить состояние при возврате на шаг
+
     document.getElementById("co-next1").onclick = () => {
       if (!_coValidateStep1()) return;
       _coData.delivery = {
@@ -408,6 +557,7 @@ function _coSaveCard(payment) {
 
 /* ---- Confirm order ---- */
 function _coConfirmOrder() {
+  const totals = _coComputeTotals();
   const order = {
     id: Date.now(),
     date: new Date().toLocaleDateString("ru-RU"),
@@ -420,7 +570,9 @@ function _coConfirmOrder() {
       },
       quantity: i.quantity,
     })),
-    total: _coData.total,
+    total: totals.final,
+    discount: totals.discount,
+    promoCode: _coData.promo ? _coData.promo.code : null,
     address: `${_coData.delivery.address}, ${_coData.delivery.city}`,
     status: "Обрабатывается",
   };
@@ -450,12 +602,84 @@ function _coConfirmOrder() {
   if (typeof renderCart === "function") renderCart();
   if (typeof renderCatalog === "function") renderCatalog();
 
-  // Show success notification
-  const note = document.createElement("div");
-  note.className = "co-success-toast";
-  note.textContent = "✓ Заказ оформлен!";
-  document.body.appendChild(note);
-  setTimeout(() => note.remove(), 3000);
+  // Празднуем 🎉
+  launchConfetti();
+  const orderNumber = String(order.id).slice(-5);
+  _coShowSuccessModal(orderNumber);
+}
+
+/* ---- Конфетти (чистый JS + CSS, без библиотек) ---- */
+function launchConfetti() {
+  const colors = [
+    "#6366f1",
+    "#f59e0b",
+    "#10b981",
+    "#ef4444",
+    "#3b82f6",
+    "#ec4899",
+  ];
+  const container = document.createElement("div");
+  container.className = "confetti-container";
+
+  for (let i = 0; i < 120; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti-piece";
+
+    const size = Math.random() * 8 + 6; // 6–14px
+    const fall = (Math.random() * 3 + 2).toFixed(2); // 2–5s
+    const spin = (Math.random() * 0.8 + 0.6).toFixed(2); // скорость вращения
+    const sway = (Math.random() * 120 - 60).toFixed(0); // покачивание по X
+    const rot = Math.floor(Math.random() * 360); // 0–360deg
+
+    piece.style.left = (Math.random() * 100).toFixed(2) + "vw";
+    piece.style.width = size + "px";
+    piece.style.height = size + "px";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    if (Math.random() < 0.3) piece.style.borderRadius = "50%"; // 30% круглые
+    piece.style.setProperty("--fall", fall + "s");
+    piece.style.setProperty("--spin", spin + "s");
+    piece.style.setProperty("--sway", sway + "px");
+    piece.style.setProperty("--rot", rot + "deg");
+    piece.style.animationDelay = (Math.random() * 0.4).toFixed(2) + "s";
+
+    container.appendChild(piece);
+  }
+
+  document.body.appendChild(container);
+  // Через 4 секунды все частицы удаляются из DOM
+  setTimeout(() => container.remove(), 4000);
+}
+
+/* ---- Модальное окно успеха ---- */
+function _coShowSuccessModal(orderNumber) {
+  const existing = document.getElementById("co-success-overlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "co-success-overlay";
+  overlay.innerHTML = `
+    <div class="modal-overlay">
+      <div class="modal-card success-modal">
+        <svg class="checkmark-animation" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="checkmark__circle" cx="26" cy="26" r="24" fill="none"/>
+          <path class="checkmark__check" fill="none" d="M14 27 l8 8 l16 -16"/>
+        </svg>
+        <h2 class="success-modal__title">Заказ #${orderNumber} оформлен!</h2>
+        <p class="success-modal__sub">Мы свяжемся с вами в ближайшее время</p>
+        <div class="modal-actions success-modal__actions">
+          <button class="btn btn--outline" id="co-success-shop">Продолжить покупки</button>
+          <button class="btn btn--primary" id="co-success-profile">Перейти в профиль</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  document.getElementById("co-success-profile").onclick = () => {
+    window.location.href = "profile.html";
+  };
+  document.getElementById("co-success-shop").onclick = () => {
+    window.location.href = "index.html";
+  };
 }
 
 /* ---- Add Card Modal (used from profile page) ---- */

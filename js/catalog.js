@@ -54,7 +54,11 @@ function renderProductCard(product, index) {
       ? product.getDiscountedPrice()
       : product.price;
   const priceHtml = discounted
-    ? `<p class="product-card__price"><span class="price-old">$${product.price.toFixed(2)}</span> <span class="price-new">$${discountedPrice.toFixed(2)}</span></p>`
+    ? `<div class="price-block">
+        <span class="price-original">$${product.price.toFixed(2)}</span>
+        <span class="price-discounted">$${discountedPrice.toFixed(2)}</span>
+        <span class="discount-badge">-${product.discount}%</span>
+      </div>`
     : `<p class="product-card__price">$${product.price.toFixed(2)}</p>`;
   return `
     <article class="product-card${inCart ? " card-in-cart" : ""}${outOfStock ? " product-sold-out" : ""}" style="animation-delay:${index * 0.05}s" data-product-id="${product.id}">
@@ -65,7 +69,7 @@ function renderProductCard(product, index) {
         <span class="product-card__cat">${getCategoryLabel(product.category)}</span>
         <h3 class="product-card__title">${short}</h3>
         ${stars}
-        <div class="card-price-wrap" data-base="${discountedPrice}">
+        <div class="card-price-wrap" data-base="${discountedPrice}" data-orig="${product.price}">
           ${priceHtml}
           <p class="card-price-breakdown"></p>
         </div>
@@ -102,19 +106,34 @@ function renderSkeletons(grid) {
 function updateCardPrice(card) {
   const wrap = card.querySelector(".card-price-wrap");
   if (!wrap) return;
-  const base = parseFloat(wrap.dataset.base);
+  const base = parseFloat(wrap.dataset.base); // цена со скидкой за шт.
+  const orig = parseFloat(wrap.dataset.orig || wrap.dataset.base); // цена без скидки за шт.
   const qty = parseInt(card.querySelector(".card-qty-input")?.value || "1");
-  const priceEl = wrap.querySelector(".product-card__price");
   const breakdownEl = wrap.querySelector(".card-price-breakdown");
-  if (!priceEl) return;
+
+  const block = wrap.querySelector(".price-block"); // скидочная карточка
+  const plain = wrap.querySelector(".product-card__price"); // обычная карточка
+
+  if (block) {
+    const discEl = block.querySelector(".price-discounted");
+    const origEl = block.querySelector(".price-original");
+    if (discEl) discEl.textContent = `$${(base * qty).toFixed(2)}`;
+    if (origEl) origEl.textContent = `$${(orig * qty).toFixed(2)}`;
+    if (breakdownEl)
+      breakdownEl.textContent = qty > 1 ? `$${base.toFixed(2)} × ${qty}` : "";
+  } else if (plain) {
+    if (qty > 1) {
+      plain.textContent = `$${(base * qty).toFixed(2)}`;
+      if (breakdownEl) breakdownEl.textContent = `$${base.toFixed(2)} × ${qty}`;
+    } else {
+      plain.textContent = `$${base.toFixed(2)}`;
+      if (breakdownEl) breakdownEl.textContent = "";
+    }
+  }
+
   if (qty > 1) {
-    priceEl.textContent = `$${(base * qty).toFixed(2)}`;
-    if (breakdownEl) breakdownEl.textContent = `$${base.toFixed(2)} × ${qty}`;
     wrap.classList.add("price-flash");
     setTimeout(() => wrap.classList.remove("price-flash"), 400);
-  } else {
-    priceEl.textContent = `$${base.toFixed(2)}`;
-    if (breakdownEl) breakdownEl.textContent = "";
   }
 }
 

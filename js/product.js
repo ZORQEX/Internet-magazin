@@ -95,11 +95,20 @@ async function renderProduct() {
           <span class="product-card__cat">${product.category}</span>
           <h1 class="product-detail__title">${product.title}</h1>
           ${starsHtml}
-          <p class="product-detail__price">${discounted ? `<span class="price-old">$${product.price.toFixed(2)}</span> <span class="price-new">$${discountedPrice.toFixed(2)}</span>` : `$${product.price.toFixed(2)}`}</p>
+          ${
+            discounted
+              ? `<div class="price-block">
+                  <span class="price-original">$${product.price.toFixed(2)}</span>
+                  <span class="price-discounted">$${discountedPrice.toFixed(2)}</span>
+                  <span class="discount-badge">-${product.discount}%</span>
+                </div>`
+              : `<p class="product-detail__price">$${product.price.toFixed(2)}</p>`
+          }
           <p class="product-detail__stock">${product.stock <= 0 ? '<span class="stock-sold">Товар закончился</span>' : `Осталось: ${product.stock}`}</p>
           <p class="product-detail__desc">${product.description}</p>
           <div class="product-detail__actions">
-            <button id="add-to-cart-btn" class="btn btn--primary btn--lg" ${product.stock <= 0 ? "disabled" : ""}>${product.stock <= 0 ? "Нет в наличии" : "В корзину"}</button>
+            <button id="add-to-cart-btn" class="btn btn--primary btn--lg" ${product.stock <= 0 ? "disabled" : ""}>${product.stock <= 0 ? "Нет в наличии" : "Добавить в корзину"}</button>
+            <a href="cart.html" class="btn btn--outline btn--lg">В корзину</a>
             <a href="index.html" class="btn btn--outline btn--lg">В каталог</a>
           </div>
         </div>

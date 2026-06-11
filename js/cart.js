@@ -37,7 +37,22 @@ function renderCartItem(item, isSelected) {
       <img src="${item.product.image}" alt="${item.product.title}" class="cart-item__img">
       <div class="cart-item__info">
         <p class="cart-item__title">${item.product.title}</p>
-        <p class="cart-item__unit">$${(typeof item.product.getDiscountedPrice === "function" ? item.product.getDiscountedPrice() : item.product.price).toFixed(2)} за шт.</p>
+        ${(() => {
+          const p = item.product;
+          const disc =
+            typeof p.getDiscountedPrice === "function"
+              ? p.getDiscountedPrice()
+              : p.price;
+          const hasDiscount = p.discount && p.discount > 0;
+          return hasDiscount
+            ? `<div class="price-block cart-item__unit">
+                <span class="price-original">$${p.price.toFixed(2)}</span>
+                <span class="price-discounted">$${disc.toFixed(2)}</span>
+                <span class="discount-badge">-${p.discount}%</span>
+                <span class="cart-unit-note">/ шт.</span>
+              </div>`
+            : `<p class="cart-item__unit">$${disc.toFixed(2)} за шт.</p>`;
+        })()}
       </div>
         <div class="cart-item__qty quantity-control">
         <button class="qty-btn" onclick="changeQty('${item.product.id}', -1)" ${item.quantity === 1 ? "disabled" : ""}>−</button>
